@@ -1,0 +1,10 @@
+www
+mail
+dev
+staging
+api
+admin
+test
+vpn
+portal
+internal

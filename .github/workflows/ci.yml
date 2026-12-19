@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Unit + end-to-end tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Real fuzz run against a throwaway HTTP server
+        run: |
+          mkdir -p webroot && echo ok > webroot/index.html && echo ok > webroot/admin.html
+          ( cd webroot && python -m http.server 8099 & )
+          sleep 2
+          out=$(python -m cmdfuzz -l p=index,admin,missing --no-color --mr '^200$' \
+                'curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/{{p}}.html')
+          echo "$out"
+          # index + admin exist (200), missing does not (404) -> exactly 2 shown
+          echo "$out" | grep -q "2 shown" || { echo "expected 2 matches"; exit 1; }
+
+      - name: Dry-run renders commands without executing
+        run: |
+          python -m cmdfuzz -r n=1-3 --dry-run 'echo {{n}}' | tee /tmp/dry.txt
+          test "$(wc -l < /tmp/dry.txt)" -eq 3
