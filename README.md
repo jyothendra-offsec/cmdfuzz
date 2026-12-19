@@ -161,7 +161,7 @@ cmdfuzz/
 python3 -m unittest discover -s tests -v     # 31 tests, no deps
 ```
 
-CI runs the suite on Python 3.8–3.12 and executes a real fuzz run against a
+CI runs the suite on Python 3.10–3.13 and executes a real fuzz run against a
 throwaway local HTTP server on every push.
 
 ## License
